@@ -4,7 +4,7 @@ A bright, turn-based garden tactics campaign. Four named garden knights defend t
 
 ## How to play
 
-1. Select a knight by clicking its portrait or unit; each knight may move once and act once per player turn, in any order.
+1. Select a knight by clicking its roster card or unit; each knight may move once and use one attack or ability per player turn, in any order.
 2. Move onto blue tiles, then click an enemy to attack; hover enemies to inspect hit chance, damage, counter, and positioning modifiers.
 3. Use an ability, claim sun tiles, exploit terrain, then press **End Turn** or **Space**. Clear each map and choose one upgrade between battles.
 
@@ -12,7 +12,7 @@ A bright, turn-based garden tactics campaign. Four named garden knights defend t
 
 - **Bram, Bulwark:** protects adjacent allies, then Shield Slam pushes a nearby foe.
 - **Wren, Archer:** long-range shots, a close-range dead zone, and a piercing line volley.
-- **Poppy, Gardener:** heals around sun tiles and grows hedges to create cover and block sight.
+- **Poppy, Gardener:** grows hedges to create cover and block sight; any knight can heal on sun tiles.
 - **Dew, Sprinkler:** Rainburst splashes a 3×3 area and pushes grouped threats.
 - **Terrain:** hedges grant cover and block sight; flowerbeds add range and accuracy; ponds stop ground units; thorns hurt on entry; sun tiles heal and refresh abilities.
 - **Enemies:** beetles protect their front, wasps sting from range, slugs leave hazards, and the queen telegraphs charges.

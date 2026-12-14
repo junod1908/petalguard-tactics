@@ -37,8 +37,8 @@ export function drawHud(c, s) {
   text(c, 'KNIGHT ROSTER', panelX + 18, 211, 12, '#70876c', 800);
   s.units.forEach((unit, index) => {
     const y = 237 + index * 64, data = CLASSES[unit.id];
-    c.fillStyle = unit.alive ? '#e8f4df' : '#eee5df'; box(c, panelX + 12, y - 19, 250, 54, 12);
-    text(c, `${unit.name}  ·  ${unit.role}`, panelX + 24, y, 14, unit.alive ? '#28544f' : '#a09b8a', 800);
+    c.fillStyle = !unit.alive ? '#eee5df' : unit.acted ? '#e3e4dc' : '#e8f4df'; box(c, panelX + 12, y - 19, 250, 54, 12);
+    text(c, `${unit.name}  ·  ${unit.role}${unit.alive ? '' : ' · DOWN'}`, panelX + 24, y, 14, unit.alive && !unit.acted ? '#28544f' : '#a09b8a', 800);
     text(c, `${unit.hp}/${unit.maxHp} HP   ·   ${unit.move} move   ·   range ${unit.range.join('–')}`, panelX + 24, y + 19, 11, '#536d60');
     text(c, `${data.ability}   ${unit.cool ? '●○○' : '●●●'}`, panelX + 24, y + 34, 10, '#26889a');
   });
