@@ -4,7 +4,7 @@ import {round} from './render-board.js';
 
 // Draws Bram with his shield, helmet, plume, and sword.
 function drawBram(c, color) {
-  c.fillStyle = color; c.strokeStyle = '#fff'; c.lineWidth = 2.5;
+  c.fillStyle = color; c.strokeStyle = '#fff'; c.lineWidth = 3.5;
   c.beginPath(); c.ellipse(0, 2, 13, 17, 0, 0, 7); c.fill(); c.stroke();
   c.fillStyle = '#d9e6db'; c.beginPath(); c.arc(0, -9, 10, Math.PI, 0); c.fill(); c.stroke();
   c.strokeStyle = '#f1bb62'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, -17); c.quadraticCurveTo(-9, -28, 1, -29); c.stroke();
@@ -17,7 +17,7 @@ function drawBram(c, color) {
 
 // Draws Wren with a hood, bow, and nocked arrow.
 function drawWren(c, color) {
-  c.fillStyle = color; c.strokeStyle = '#fff'; c.lineWidth = 2.5;
+  c.fillStyle = color; c.strokeStyle = '#fff'; c.lineWidth = 3.5;
   c.beginPath(); c.ellipse(0, 3, 12, 17, 0, 0, 7); c.fill(); c.stroke();
   c.fillStyle = '#23577d'; c.beginPath(); c.arc(0, -9, 12, Math.PI, Math.PI * 2); c.lineTo(10, -1); c.lineTo(-10, -1); c.closePath(); c.fill(); c.stroke();
   round(c, 2, -8, 2, '#fff4d4');
@@ -29,7 +29,7 @@ function drawWren(c, color) {
 
 // Draws Poppy with leaf hat, flower, and watering can.
 function drawPoppy(c, color) {
-  c.fillStyle = color; c.strokeStyle = '#fff'; c.lineWidth = 2.5;
+  c.fillStyle = color; c.strokeStyle = '#fff'; c.lineWidth = 3.5;
   c.beginPath(); c.ellipse(0, 3, 12, 17, -.2, 0, 7); c.fill(); c.stroke();
   c.fillStyle = '#7dbb68'; c.beginPath(); c.ellipse(-1, -13, 14, 7, -.4, 0, 7); c.fill(); c.stroke();
   c.strokeStyle = '#e7f4d9'; c.lineWidth = 2; c.beginPath(); c.moveTo(-12, -13); c.lineTo(11, -17); c.stroke();
@@ -43,7 +43,7 @@ function drawPoppy(c, color) {
 
 // Draws Dew as a droplet carrying a sprinkler nozzle with visible spray.
 function drawDew(c, color) {
-  c.fillStyle = color; c.strokeStyle = '#fff'; c.lineWidth = 2.5;
+  c.fillStyle = color; c.strokeStyle = '#fff'; c.lineWidth = 3.5;
   c.beginPath(); c.moveTo(0, -22); c.bezierCurveTo(23, -3, 15, 17, 0, 19);
   c.bezierCurveTo(-17, 14, -20, -5, 0, -22); c.fill(); c.stroke();
   c.fillStyle = '#b9e7f0'; c.beginPath(); c.ellipse(-5, -1, 5, 9, -.4, 0, 7); c.fill();
@@ -53,7 +53,7 @@ function drawDew(c, color) {
 }
 
 // Dispatches to the character illustration for the selected knight.
-function drawKnight(c, unit) {
+export function drawKnight(c, unit) {
   if (unit.id === 'bram') drawBram(c, unit.color);
   else if (unit.id === 'wren') drawWren(c, unit.color);
   else if (unit.id === 'poppy') drawPoppy(c, unit.color);
@@ -102,8 +102,8 @@ function drawEnemy(c, unit) {
 }
 
 // Draws active units, health, player names, and clear enemy intent badges.
-export function drawUnits(c, s) {
-  for (const unit of [...s.enemies, ...s.units].filter(item => item.alive)) {
+export function drawUnits(c, s, now = 0) {
+  const units = [...s.enemies, ...s.units].filter(item => item.alive).map(unit => {
     const visual = unit.visual, progress = visual ? Math.min(1, visual.t / visual.d) : 1;
     const eased = 1 - Math.pow(1 - progress, 3);
     const ux = visual ? visual.from.x + (visual.to.x - visual.from.x) * eased : unit.x;
@@ -114,20 +114,38 @@ export function drawUnits(c, s) {
     const hit = s.juice.items.findLast?.(item => Math.abs(item.x - unit.x) < .1 && Math.abs(item.y - unit.y) < .1 && item.kind === 'hit');
     const squash = hit ? 1 + Math.sin(hit.t / hit.d * Math.PI) * .13 : 1;
     if (visual) y -= Math.sin(progress * Math.PI) * 10;
+    else if (player) y -= Math.sin(now * .003 + unit.x * 1.7 + unit.y) * 1.5;
+    if (player) y -= 5;
+    return {unit, x, y, squash, player};
+  });
+
+  // Draw every body first so foreground badges stay visible over neighboring sprites.
+  for (const {unit, x, y, squash, player} of units) {
     c.save(); c.translate(x, y); c.scale(squash, 2 - squash);
     if (s.selected === unit.id) {
-      c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, 27, 0, 7); c.stroke();
+      const pulse = (Math.sin(now * .006) + 1) / 2;
+      c.strokeStyle = `rgba(255,255,255,${.72 + pulse * .28})`; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, 27 + pulse * 2, 0, 7); c.stroke();
       c.shadowColor = player ? '#49cee1' : '#f24b78'; c.shadowBlur = 18;
     }
-    if (player) drawKnight(c, unit); else drawEnemy(c, unit);
+    if (player) { c.scale(1.3, 1.3); drawKnight(c, unit); } else drawEnemy(c, unit);
     c.restore();
+  }
 
+  // Keep bars, name/HP plates, intents, and ability previews in front of all bodies.
+  for (const {unit, x, y, player} of units) {
     c.fillStyle = '#315546'; c.fillRect(x - 20, y + 21, 40, 5);
     c.fillStyle = player ? '#27a7a3' : '#dc4e70'; c.fillRect(x - 20, y + 21, 40 * Math.max(0, unit.hp / unit.maxHp), 5);
-    c.font = 'bold 11px system-ui'; c.textAlign = 'center'; c.fillStyle = '#294738'; c.fillText(`${unit.hp}`, x, y + 34);
     if (player) {
-      c.font = '700 10px system-ui'; c.fillStyle = '#294738'; c.fillText(unit.name, x, y + 45);
-    } else if (unit.intent) {
+      c.font = '800 11px system-ui'; c.textAlign = 'center';
+      const label = `${unit.name} ${unit.hp}`;
+      c.fillStyle = '#13565a'; c.beginPath(); c.roundRect(x - 27, y + 28, 54, 17, 8); c.fill();
+      c.fillStyle = '#fff'; c.fillText(label, x, y + 40);
+    } else {
+      c.font = '900 12px system-ui'; c.textAlign = 'center';
+      c.fillStyle = '#fff8e8'; c.beginPath(); c.roundRect(x - 18, y + 27, 36, 17, 8); c.fill();
+      c.fillStyle = '#7a3349'; c.fillText(`${unit.hp}`, x, y + 40);
+    }
+    if (!player && unit.intent) {
       const icon = unit.intent === 'CHARGE' ? 'CHG' : unit.intent === 'SUMMON' ? 'CALL' : unit.intent === 'STING' ? 'STG' : '!';
       const label = `${icon} ${unit.target ? unit.damage : ''}`;
       const badgeY = unit.type === 'queen' ? y - 68 : y - 38;
