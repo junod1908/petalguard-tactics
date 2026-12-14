@@ -87,13 +87,17 @@ function drawEnemy(c, unit) {
     c.beginPath(); c.moveTo(15, 3); c.lineTo(22, 8); c.stroke();
     round(c, -11, -2, 2, '#fff'); round(c, 0, -3, 2, '#fff');
   } else {
-    c.beginPath(); c.ellipse(0, 7, 23, 11, 0, 0, 7); c.fill(); c.stroke();
-    c.strokeStyle = '#563343'; c.lineWidth = 2;
+    c.fillStyle = 'rgba(103, 72, 137, .38)'; c.strokeStyle = '#563343'; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(-19, 11); c.quadraticCurveTo(-27, 15, -23, 19); c.quadraticCurveTo(-14, 22, -7, 18); c.fill(); c.stroke();
+    c.fillStyle = unit.color; c.beginPath(); c.ellipse(0, 7, 20, 11, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.strokeStyle = '#8b4057'; c.lineWidth = 2;
+    for (const x of [-9, 0, 9]) { c.beginPath(); c.arc(x, 7, 8, .2, 2.9); c.stroke(); }
     for (const side of [-1, 1]) {
-      c.beginPath(); c.moveTo(side * 14, 0); c.lineTo(side * 17, -13); c.lineTo(side * 21, -17); c.stroke();
-      round(c, side * 21, -18, 2.5, '#fff'); round(c, side * 22, -18, 1, '#343040');
+      c.beginPath(); c.moveTo(side * 9, 0); c.quadraticCurveTo(side * 13, -9, side * 17, -17); c.stroke();
+      c.fillStyle = '#fff8e8'; c.beginPath(); c.arc(side * 17, -18, 4, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#342b3a'; c.beginPath(); c.arc(side * 18, -18, 1.7, 0, Math.PI * 2); c.fill();
     }
-    c.fillStyle = '#d48391'; c.beginPath(); c.ellipse(-3, 8, 12, 4, 0, 0, 7); c.fill();
+    c.fillStyle = '#d48391'; c.beginPath(); c.ellipse(0, 11, 9, 3, 0, 0, Math.PI * 2); c.fill();
   }
 }
 

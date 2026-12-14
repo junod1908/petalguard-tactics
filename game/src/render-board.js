@@ -99,8 +99,9 @@ export function drawBoard(c, s) {
   // Movement uses a soft tint and a small center dot.
   for (const key of s.moveTiles || []) {
     const [x, y] = key.split(',').map(Number), px = ox + x * CELL, py = oy + y * CELL;
-    c.fillStyle = 'rgba(68, 171, 226, .35)'; c.fillRect(px + 2, py + 2, CELL - 4, CELL - 4);
-    round(c, px + CELL / 2, py + CELL / 2, 3, '#237fae');
+    c.fillStyle = 'rgba(35, 137, 194, .48)'; c.fillRect(px + 2, py + 2, CELL - 4, CELL - 4);
+    c.strokeStyle = '#17658c'; c.lineWidth = 2; c.strokeRect(px + 3, py + 3, CELL - 6, CELL - 6);
+    round(c, px + CELL / 2, py + CELL / 2, 5, '#145a80');
   }
 
   // Only enemies in attack range receive red corner brackets.

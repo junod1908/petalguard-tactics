@@ -17,15 +17,17 @@ export function drawHud(c, s) {
   c.fillStyle = '#fff9e9'; box(c, 36, 16, 1208, 72, 18);
   text(c, 'PETALGUARD', 55, 47, 20, '#1b6970', 900);
   text(c, `MAP ${s.map.index + 1} / 3   ·   ${s.map.name}`, 220, 43, 16);
-  text(c, s.map.subtitle, 220, 67, 13, '#66836a');
-  text(c, s.phase === 'player' ? 'YOUR TURN — move + act in any order' : 'INVADERS ACT', 900, 47, 16, '#258c8d', 800);
+  text(c, s.map.subtitle, 220, 67, 13, '#405a45');
+  text(c, s.phase === 'player' ? 'YOUR TURN — move + act in any order' : 'INVADERS ACT', 900, 47, 16, '#17666b', 800);
 
-  text(c, 'INITIATIVE', 54, 119, 11, '#66836a', 800);
+  text(c, 'INITIATIVE', 54, 119, 12, '#405a45', 800);
   const order = [...s.units, ...s.enemies].filter(unit => unit.alive).sort((a, b) => a.y - b.y || a.x - b.x);
   order.forEach((unit, index) => {
     const x = 54 + index * 52;
     c.fillStyle = unit.acted ? '#d0d9c5' : unit.role ? '#27889a' : '#cf5271'; box(c, x, 128, 43, 35, 10);
     text(c, unit.name[0], x + 15, 151, 15, '#fff', 900);
+    c.fillStyle = '#294738'; c.fillRect(x + 4, 161, 35, 4);
+    c.fillStyle = unit.role ? '#63d3bb' : '#ffb174'; c.fillRect(x + 4, 161, 35 * Math.max(0, unit.hp / unit.maxHp), 4);
     if (unit.id === s.active || unit.id === s.selected) {
       c.strokeStyle = unit.id === s.active ? '#ecaa3c' : '#fff'; c.lineWidth = unit.id === s.active ? 3 : 1.5;
       c.strokeRect(x - 2, 126, 47, 39);
@@ -33,35 +35,36 @@ export function drawHud(c, s) {
   });
 
   const panelX = ORIGIN.x + 9 * CELL + 86;
-  c.fillStyle = '#fffaf0'; box(c, panelX, 184, 276, 419, 18);
-  text(c, 'KNIGHT ROSTER', panelX + 18, 211, 12, '#70876c', 800);
+  c.fillStyle = '#fffaf0'; box(c, panelX, 184, 548, 419, 18);
+  text(c, 'KNIGHT ROSTER', panelX + 18, 211, 15, '#405a45', 800);
   s.units.forEach((unit, index) => {
     const y = 237 + index * 64, data = CLASSES[unit.id];
-    c.fillStyle = !unit.alive ? '#eee5df' : unit.acted ? '#e3e4dc' : '#e8f4df'; box(c, panelX + 12, y - 19, 250, 54, 12);
-    text(c, `${unit.name}  ·  ${unit.role}${unit.alive ? '' : ' · DOWN'}`, panelX + 24, y, 14, unit.alive && !unit.acted ? '#28544f' : '#a09b8a', 800);
-    text(c, `${unit.hp}/${unit.maxHp} HP   ·   ${unit.move} move   ·   range ${unit.range.join('–')}`, panelX + 24, y + 19, 11, '#536d60');
-    text(c, `${data.ability}   ${unit.cool ? '●○○' : '●●●'}`, panelX + 24, y + 34, 10, '#26889a');
+    c.fillStyle = !unit.alive ? '#eee5df' : unit.acted ? '#e3e4dc' : '#e8f4df'; box(c, panelX + 12, y - 19, 512, 54, 12);
+    text(c, `${unit.name}  ·  ${unit.role}${unit.alive ? '' : ' · DOWN'}`, panelX + 24, y, 16, unit.alive && !unit.acted ? '#28544f' : '#655f55', 800);
+    text(c, `${unit.hp}/${unit.maxHp} HP   ·   ${unit.move} move   ·   range ${unit.range.join('–')}`, panelX + 24, y + 20, 13, '#40594d');
+    text(c, `${data.ability}   ${unit.cool ? '●○○' : '●●●'}`, panelX + 315, y + 20, 12, '#17666b', 700);
   });
 
-  text(c, 'BANNER MORALE', panelX + 17, 516, 12, '#657d69', 800);
-  c.fillStyle = '#d9e4cf'; box(c, panelX + 17, 527, 238, 13, 7);
-  c.fillStyle = s.morale >= 100 ? '#f0aa35' : '#65b88c'; box(c, panelX + 17, 527, 238 * s.morale / 100, 13, 7);
-  text(c, `${s.morale}%`, panelX + 210, 554, 11);
-  c.fillStyle = s.morale >= 100 ? '#dc9d37' : '#ccd8c5'; box(c, panelX + 17, 565, 112, 38, 11);
-  text(c, 'BANNER SURGE', panelX + 27, 589, 12, s.morale >= 100 ? '#fff' : '#7f8e7c', 900);
-  c.fillStyle = '#388b80'; box(c, panelX + 140, 565, 115, 38, 11);
-  text(c, 'END TURN [SPACE]', panelX + 147, 589, 10, '#fff', 900);
+  text(c, 'BANNER MORALE', panelX + 17, 516, 13, '#405a45', 800);
+  c.fillStyle = '#d9e4cf'; box(c, panelX + 17, 527, 490, 13, 7);
+  c.fillStyle = s.morale >= 100 ? '#f0aa35' : '#65b88c'; box(c, panelX + 17, 527, 490 * s.morale / 100, 13, 7);
+  text(c, `${s.morale}%`, panelX + 17, 554, 12);
+  c.fillStyle = s.morale >= 100 ? '#a86a12' : '#ccd8c5'; box(c, panelX + 17, 561, 220, 42, 11);
+  text(c, 'BANNER SURGE', panelX + 34, 588, 14, s.morale >= 100 ? '#fff' : '#435846', 900);
+  c.fillStyle = '#286e66'; box(c, panelX + 251, 561, 256, 42, 11);
+  text(c, 'END TURN [SPACE]', panelX + 272, 588, 14, '#fff', 900);
 
   if (s.preview) {
-    const p = s.preview, mods = [p.cover && 'COVER −25% HIT', p.flank && 'FLANK +20% / +2', p.highGround && 'HIGH GROUND +10%', p.aura && 'BRAM AURA −2'].filter(Boolean).join(' · ') || 'CLEAR SHOT';
-    c.fillStyle = '#fff'; box(c, ORIGIN.x, 622, 9 * CELL, 34, 10);
-    text(c, `HIT ${p.chance}% · DMG ${p.low}–${p.high} · COUNTER ${p.counter} · ${mods}`, ORIGIN.x + 12, 644, 12, '#ad4960', 800);
+    const p = s.preview, mods = [p.cover && 'COVER −25% HIT', p.flank && 'FLANK +20% / +2', p.highGround && 'HIGH GROUND +10%', p.aura && 'BRAM AURA −2'].filter(Boolean).join(' · ') || (p.chance >= 100 ? 'GUARANTEED HIT' : `NO MODIFIERS · BASE ${p.chance}%`);
+    c.fillStyle = '#fff'; box(c, ORIGIN.x, 622, 1174, 34, 10);
+    text(c, `HIT ${p.chance}% · DMG ${p.low}–${p.high} · COUNTER ${p.counter} · ${mods}`, ORIGIN.x + 12, 644, 14, '#87394c', 800);
   }
 
-  text(c, 'WASD / ARROWS move cursor · CLICK select / act · TAB cycle · 1–3 ability · ENTER confirm · ESC cancel · M mute · R restart', 53, 672, 11, '#52715c', 700);
+  text(c, 'WASD / ARROWS move cursor · CLICK select / act · TAB cycle · 1–3 ability · ENTER confirm · ESC cancel · M mute · R restart', 53, 672, 12, '#405a45', 700);
   Object.entries(TERRAIN).forEach(([key, value], index) => {
     const x = 53 + index * 170; c.fillStyle = value.color; box(c, x, 686, 18, 18, 4);
-    text(c, value.label, x + 24, 700, 9, '#536c59');
+    const labels = {plain: 'Path', hedge: 'Hedge / cover', flower: 'Flower / high ground', pond: 'Pond / blocked', thorn: 'Thorns / 3 dmg', sun: 'Sun / heal + charge', slime: 'Slime / slow'};
+    text(c, labels[key], x + 24, 700, 11, '#405546');
   });
   text(c, 'MISSION BRIEF', 53, 179, 11, '#54715d', 800);
 
